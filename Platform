@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stack-IX</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#312e81',
+                        },
+                        emerald: {
+                            400: '#34d399',
+                            500: '#10b981',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .mono {
+            font-family: 'JetBrains Mono', monospace;
+        }
+        /* Custom scrollbars */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0f172a;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #334155;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+        }
+        /* Card 3D Flip Effects */
+        .perspective-1000 {
+            perspective: 1000px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+        .glass-card {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.07) 0%, rgba(255, 255, 255, 0.02) 100%);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .glass-card-hover {
+            transition: all 0.3s ease;
+        }
+        .glass-card-hover:hover {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.04) 100%);
+            border-color: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+        /* Custom Glowing Elements */
+        .glow-brand {
+            box-shadow: 0 0 25px -5px rgba(99, 102, 241, 0.3);
+        }
+        .glow-emerald {
+            box-shadow: 0 0 25px -5px rgba(16, 185, 129, 0.3);
+        }
+    </style>
+</head>
+<body class="h-full bg-slate-950 text-slate-100 flex flex-col md:flex-row overflow-x-hidden antialiased">
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="w-full md:w-64 bg-slate-900 border-r border-slate-800/80 flex-shrink-0 flex flex-col justify-between z-30 transition-all duration-300">
+        <div>
+            <!-- Logo Header -->
+            <div class="h-16 px-6 flex items-center justify-between border-b border-slate-800/80">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 via-indigo-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+                        <i class="fa-solid font-bold text-white text-lg">Æ</i>
+                    </div>
+                    <div>
+                        <span class="font-bold text-lg tracking-tight text-white block leading-none">STACK-IX</span>
+                        <span class="text-[10px] tracking-widest uppercase font-semibold text-emerald-400">Digital Bank</span>
+                    </div>
+                </div>
+                <button id="mobileMenuToggle" class="md:hidden text-slate-400 hover:text-white p-2">
+                    <i class="fa-solid fa-bars text-xl"></i>
+                </button>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-4 space-y-1.5" id="navContainer">
+                <a href="#" data-tab="dashboard" class="nav-item active flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium transition-all bg-indigo-600/15 text-indigo-400 border border-indigo-500/30">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-base"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" data-tab="transfers" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-paper-plane w-5 text-center text-base"></i>
+                    <span>Transfers & Pay</span>
+                </a>
+                <a href="#" data-tab="cards" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-credit-card w-5 text-center text-base"></i>
+                    <span>My Cards</span>
+                    <span class="ml-auto text-[11px] bg-slate-800 border border-slate-700 text-slate-300 font-semibold px-2 py-0.5 rounded-full">3</span>
+                </a>
+                <a href="#" data-tab="analytics" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-chart-line w-5 text-center text-base"></i>
+                    <span>Analytics</span>
+                </a>
+                <a href="#" data-tab="vaults" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-vault w-5 text-center text-base"></i>
+                    <span>Savings Vaults</span>
+                </a>
+                <a href="#" data-tab="crypto" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-coins w-5 text-center text-base"></i>
+                    <span>Crypto & FX</span>
+                    <span class="ml-auto text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-semibold px-1.5 py-0.5 rounded">NEW</span>
+                </a>
+                <a href="#" data-tab="loans" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-calculator w-5 text-center text-base"></i>
+                    <span>Loans & Credit</span>
+                </a>
+                <a href="#" data-tab="settings" class="nav-item flex items-center gap-3 px-4 py-3 rounded-xl text-sm font-medium text-slate-400 hover:text-slate-100 hover:bg-slate-800/60 transition-all">
+                    <i class="fa-solid fa-gear w-5 text-center text-base"></i>
+                    <span>Settings</span>
+                </a>
+            </nav>
+        </div>
+
+        <!-- User Profile Card in Sidebar -->
+        <div class="p-4 border-t border-slate-800/80">
+            <div class="bg-slate-900/90 border border-slate-800 p-3 rounded-2xl flex items-center gap-3">
+                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=150" 
+                     alt="User Profile" 
+                     class="w-10 h-10 rounded-full object-cover ring-2 ring-indigo-500/40"
+                     onerror="this.src='https://placehold.co/100x100/334155/FFFFFF?text=EA'">
+                <div class="flex-1 min-w-0">
+                    <h4 class="text-sm font-semibold text-slate-100 truncate">Elena Rostova</h4>
+                    <p class="text-xs text-slate-400 truncate">Pro Account • Platinum</p>
+                </div>
+                <button title="Logout" onclick="showToast('Logged out session securely', 'info')" class="text-slate-400 hover:text-rose-400 p-1.5 transition">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </button>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <main class="flex-1 flex flex-col min-w-0 h-full overflow-y-auto bg-slate-950">
+        <!-- Top Navigation Bar -->
+        <header class="h-16 border-b border-slate-800/80 bg-slate-900/50 backdrop-blur-md px-4 sm:px-8 flex items-center justify-between sticky top-0 z-20">
+            <div class="flex items-center gap-4 flex-1 max-w-md">
+                <div class="relative w-full">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
+                    <input type="text" id="globalSearchInput" placeholder="Search transactions, payees, or vaults..." 
+                           class="w-full bg-slate-900 border border-slate-800 rounded-xl pl-10 pr-4 py-1.5 text-sm text-slate-200 placeholder-slate-500 focus:outline-none focus:border-indigo-500/60 focus:ring-1 focus:ring-indigo-500/60 transition">
+                </div>
+            </div>
+
+            <!-- Header Quick Actions -->
+            <div class="flex items-center gap-3">
+                <!-- Currency Selector -->
+                <select id="currencySelector" class="bg-slate-900 border border-slate-800 text-xs font-semibold rounded-xl px-2.5 py-1.5 text-slate-300 focus:outline-none focus:border-indigo-500 cursor-pointer">
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                </select>
+
+                <!-- Notifications Toggle -->
+                <div class="relative">
+                    <button id="notifBtn" class="relative p-2 text-slate-400 hover:text-slate-100 hover:bg-slate-800 rounded-xl transition">
+                        <i class="fa-regular fa-bell text-lg"></i>
+                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-emerald-400 rounded-full ring-2 ring-slate-950"></span>
+                    </button>
+                    <!-- Notification Popup Menu -->
+                    <div id="notifDropdown" class="hidden absolute right-0 mt-2 w-80 bg-slate-900 border border-slate-800 rounded-2xl shadow-2xl py-3 z-50 text-sm">
+                        <div class="px-4 pb-2 border-b border-slate-800 flex justify-between items-center">
+                            <span class="font-semibold text-slate-200">Notifications</span>
+                            <span class="text-[10px] bg-indigo-500/20 text-indigo-400 font-semibold px-2 py-0.5 rounded-full">2 New</span>
+                        </div>
+                        <div class="divide-y divide-slate-800/60 max-h-64 overflow-y-auto">
+                            <div class="p-3 hover:bg-slate-800/40 transition flex gap-3 items-start">
+                                <div class="w-7 h-7 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-arrow-down text-xs"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-200"><span class="font-semibold">Deposit Received</span></span> +$2,450.00 from Stripe Payments</p>
+                                    <span class="text-[10px] text-slate-500">12 mins ago</span>
+                                </div>
+                            </div>
+                            <div class="p-3 hover:bg-slate-800/40 transition flex gap-3 items-start">
+                                <div class="w-7 h-7 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid fa-shield-halved text-xs"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-slate-200"><span class="font-semibold">Security Alert</span> Card used at Apple Store online</p>
+                                    <span class="text-[10px] text-slate-500">1 hour ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <button onclick="openModal('quickTransferModal')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-3.5 py-2 rounded-xl flex items-center gap-2 transition shadow-lg shadow-indigo-600/25">
+                    <i class="fa-solid fa-plus text-xs"></i>
+                    <span class="hidden sm:inline">Send Money</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Tab Views Wrapper -->
+        <div class="p-4 sm:p-8 flex-1 space-y-8 max-w-7xl w-full mx-auto">
+
+            <!-- TAB 1: DASHBOARD VIEW -->
+            <section id="view-dashboard" class="tab-view space-y-8">
+                <!-- Top Row Grid: Balance Cards & Virtual Card Preview -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    
+                    <!-- Main Net Balance Overview -->
+                    <div class="lg:col-span-2 glass-card rounded-3xl p-6 sm:p-8 relative overflow-hidden flex flex-col justify-between border border-slate-800">
+                        <div class="absolute -right-10 -top-10 w-64 h-64 bg-indigo-600/10 rounded-full blur-3xl pointer-events-none"></div>
+                        
+                        <div>
+                            <div class="flex items-center justify-between text-slate-400 text-sm font-medium mb-1">
+                                <span class="flex items-center gap-2">
+                                    Total Net Portfolio Balance
+                                    <button id="toggleBalanceVisibility" class="hover:text-slate-200 text-slate-500 transition" title="Hide/Show Balance">
+                                        <i class="fa-regular fa-eye" id="eyeIcon"></i>
+                                    </button>
+                                </span>
+                                <span class="text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full text-xs font-semibold flex items-center gap-1">
+                                    <i class="fa-solid fa-arrow-trend-up text-[10px]"></i> +12.4% this mo
+                                </span>
+                            </div>
+
+                            <div class="flex items-baseline gap-3 my-3">
+                                <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mono" id="totalBalanceDisplay">$84,290.45</h1>
+                                <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider" id="currencyCodeLabel">USD</span>
+                            </div>
+                        </div>
+
+                        <!-- Sub-Accounts Breakdown Slider/Grid -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-6 border-t border-slate-800/80 mt-6">
+                            <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800/80">
+                                <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wider">Checking Account</p>
+                                <p class="text-lg font-bold text-slate-100 mono mt-0.5" id="checkingBal">$32,840.10</p>
+                                <p class="text-[10px] text-slate-500 font-mono mt-1">••• 9012</p>
+                            </div>
+                            <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800/80">
+                                <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wider">High-Yield Savings</p>
+                                <p class="text-lg font-bold text-emerald-400 mono mt-0.5" id="savingsBal">$41,150.35</p>
+                                <p class="text-[10px] text-emerald-500/80 font-mono mt-1">4.85% APY</p>
+                            </div>
+                            <div class="bg-slate-900/80 p-3.5 rounded-2xl border border-slate-800/80">
+                                <p class="text-[11px] text-slate-400 font-medium uppercase tracking-wider">Investment Vault</p>
+                                <p class="text-lg font-bold text-indigo-400 mono mt-0.5" id="investBal">$10,300.00</p>
+                                <p class="text-[10px] text-indigo-400/80 font-mono mt-1">+8.2% Return</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Card Widget (Interactive 3D Flip Card) -->
+                    <div class="glass-card rounded-3xl p-6 border border-slate-800 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Primary Card</span>
+                            <button onclick="flipMainCard()" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1 transition">
+                                <i class="fa-solid fa-rotate text-[10px]"></i> Flip Details
+                            </button>
+                        </div>
+
+                        <!-- 3D Card Container -->
+                        <div class="perspective-1000 w-full h-48 my-auto">
+                            <div id="mainFlipCard" class="transform-style-3d transition-transform duration-700 relative w-full h-full rounded-2xl shadow-2xl cursor-pointer" onclick="flipMainCard()">
+                                <!-- Front Face -->
+                                <div class="backface-hidden absolute inset-0 w-full h-full rounded-2xl p-5 bg-gradient-to-tr from-indigo-900 via-indigo-700 to-emerald-600 text-white flex flex-col justify-between border border-white/20 glow-brand">
+                                    <div class="flex justify-between items-start">
+                                        <span class="font-bold text-base tracking-widest uppercase">AETHER PLATINUM</span>
+                                        <i class="fa-brands fa-cc-visa text-2xl"></i>
+                                    </div>
+                                    <div class="my-auto">
+                                        <p class="text-xs text-slate-300 font-mono">CARD NUMBER</p>
+                                        <p class="text-lg font-semibold tracking-wider font-mono">4532 •••• •••• 8819</p>
+                                    </div>
+                                    <div class="flex justify-between items-end text-xs font-mono">
+                                        <div>
+                                            <p class="text-[9px] text-slate-300">HOLDER</p>
+                                            <p class="font-semibold uppercase tracking-wider">Elena Rostova</p>
+                                        </div>
+                                        <div>
+                                            <p class="text-[9px] text-slate-300">EXPIRES</p>
+                                            <p class="font-semibold">08/28</p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Back Face -->
+                                <div class="backface-hidden rotate-y-180 absolute inset-0 w-full h-full rounded-2xl p-5 bg-slate-900 text-white flex flex-col justify-between border border-slate-700 shadow-2xl">
+                                    <div class="w-full h-8 bg-slate-950 -mx-5 mt-2"></div>
+                                    <div class="my-2 bg-slate-800 p-2 rounded flex justify-between items-center font-mono">
+                                        <span class="text-[10px] text-slate-400">CVV / CVC</span>
+                                        <span class="text-sm font-bold text-emerald-400">839</span>
+                                    </div>
+                                    <p class="text-[9px] text-slate-500 leading-tight">This card is issued by Aether Bank N.A. under license from Visa USA Inc. Contact support immediately if lost.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Security Controls for Card -->
+                        <div class="flex items-center justify-between pt-4 mt-2 border-t border-slate-800 text-xs">
+                            <span class="text-slate-400">Card Status</span>
+                            <button id="freezeCardBtn" onclick="toggleCardFreeze()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 rounded-lg font-medium transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-lock text-[10px] text-indigo-400" id="freezeIcon"></i>
+                                <span id="freezeText">Active (Freeze)</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Strip -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                    <button onclick="openModal('quickTransferModal')" class="glass-card glass-card-hover p-4 rounded-2xl flex items-center gap-3 text-left group">
+                        <div class="w-10 h-10 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center group-hover:bg-indigo-600 group-hover:text-white transition">
+                            <i class="fa-solid fa-paper-plane text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-200">Send Money</p>
+                            <p class="text-[11px] text-slate-400">Instant wire/SEPA</p>
+                        </div>
+                    </button>
+                    <button onclick="openModal('depositModal')" class="glass-card glass-card-hover p-4 rounded-2xl flex items-center gap-3 text-left group">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center group-hover:bg-emerald-500 group-hover:text-white transition">
+                            <i class="fa-solid fa-arrow-down-left text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-200">Add Funds</p>
+                            <p class="text-[11px] text-slate-400">Card or bank deposit</p>
+                        </div>
+                    </button>
+                    <button onclick="switchTab('vaults')" class="glass-card glass-card-hover p-4 rounded-2xl flex items-center gap-3 text-left group">
+                        <div class="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center group-hover:bg-amber-500 group-hover:text-white transition">
+                            <i class="fa-solid fa-piggy-bank text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-200">Savings Goal</p>
+                            <p class="text-[11px] text-slate-400">Yield at 4.85%</p>
+                        </div>
+                    </button>
+                    <button onclick="openModal('statementModal')" class="glass-card glass-card-hover p-4 rounded-2xl flex items-center gap-3 text-left group">
+                        <div class="w-10 h-10 rounded-xl bg-purple-500/20 text-purple-400 flex items-center justify-center group-hover:bg-purple-500 group-hover:text-white transition">
+                            <i class="fa-solid fa-file-invoice text-sm"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm font-semibold text-slate-200">Statements</p>
+                            <p class="text-[11px] text-slate-400">Export PDF/CSV</p>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Analytics & Recent Transactions Grid -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <!-- Income vs Expenses Chart -->
+                    <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between">
+                        <div class="flex items-center justify-between mb-4">
+                            <div>
+                                <h3 class="font-bold text-slate-100 text-base">Cash Flow Overview</h3>
+                                <p class="text-xs text-slate-400">Income vs. Spending in the last 6 months</p>
+                            </div>
+                            <select id="chartTimeframe" class="bg-slate-800 border border-slate-700 text-xs rounded-xl px-3 py-1.5 text-slate-300 focus:outline-none">
+                                <option value="6m">Last 6 Months</option>
+                                <option value="3m">Last 3 Months</option>
+                                <option value="1y">This Year</option>
+                            </select>
+                        </div>
+                        <div class="relative h-64 w-full">
+                            <canvas id="cashflowChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Quick Transfer Contacts Widget -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-slate-100 text-base">Send Again</h3>
+                                <button onclick="switchTab('transfers')" class="text-xs text-indigo-400 hover:text-indigo-300">See All</button>
+                            </div>
+                            <div class="space-y-3">
+                                <div class="p-3 bg-slate-950/60 rounded-2xl border border-slate-800/80 flex items-center justify-between hover:border-slate-700 transition cursor-pointer" onclick="quickSendTo('Marcus Vance')">
+                                    <div class="flex items-center gap-3">
+                                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=100" class="w-9 h-9 rounded-full object-cover" onerror="this.src='https://placehold.co/100x100/334155/FFFFFF?text=MV'">
+                                        <div>
+                                            <p class="text-xs font-semibold text-slate-200">Marcus Vance</p>
+                                            <p class="text-[10px] text-slate-400">@marcus_v</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-indigo-400"><i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+                                </div>
+                                <div class="p-3 bg-slate-950/60 rounded-2xl border border-slate-800/80 flex items-center justify-between hover:border-slate-700 transition cursor-pointer" onclick="quickSendTo('Aria Chen')">
+                                    <div class="flex items-center gap-3">
+                                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&q=80&w=100" class="w-9 h-9 rounded-full object-cover" onerror="this.src='https://placehold.co/100x100/334155/FFFFFF?text=AC'">
+                                        <div>
+                                            <p class="text-xs font-semibold text-slate-200">Aria Chen</p>
+                                            <p class="text-[10px] text-slate-400">@aria_design</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-indigo-400"><i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+                                </div>
+                                <div class="p-3 bg-slate-950/60 rounded-2xl border border-slate-800/80 flex items-center justify-between hover:border-slate-700 transition cursor-pointer" onclick="quickSendTo('Liam Brody')">
+                                    <div class="flex items-center gap-3">
+                                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=100" class="w-9 h-9 rounded-full object-cover" onerror="this.src='https://placehold.co/100x100/334155/FFFFFF?text=LB'">
+                                        <div>
+                                            <p class="text-xs font-semibold text-slate-200">Liam Brody</p>
+                                            <p class="text-[10px] text-slate-400">@brody_dev</p>
+                                        </div>
+                                    </div>
+                                    <span class="text-xs font-semibold text-indigo-400"><i class="fa-solid fa-chevron-right text-[10px]"></i></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Direct Deposit Wire Details Widget -->
+                        <div class="mt-4 p-3 bg-indigo-950/30 border border-indigo-500/20 rounded-2xl flex items-center justify-between text-xs">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-building-columns text-indigo-400"></i>
+                                <div>
+                                    <p class="text-[11px] font-semibold text-indigo-200">Direct Deposit ACH</p>
+                                    <p class="text-[10px] text-indigo-400 font-mono">Routing: 021000021</p>
+                                </div>
+                            </div>
+                            <button onclick="copyToClipboard('021000021')" class="text-[10px] bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 font-medium px-2 py-1 rounded transition">Copy</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Table -->
+                <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                        <div>
+                            <h3 class="font-bold text-slate-100 text-lg">Recent Transactions</h3>
+                            <p class="text-xs text-slate-400">Real-time ledger of your deposits and expenses</p>
+                        </div>
+                        
+                        <!-- Search & Filter Controls -->
+                        <div class="flex items-center gap-2">
+                            <div class="relative">
+                                <i class="fa-solid fa-filter absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                                <select id="txnCategoryFilter" class="bg-slate-800 border border-slate-700 text-xs rounded-xl pl-8 pr-4 py-1.5 text-slate-200 focus:outline-none focus:border-indigo-500">
+                                    <option value="ALL">All Categories</option>
+                                    <option value="Income">Income</option>
+                                    <option value="Shopping">Shopping</option>
+                                    <option value="Subscriptions">Subscriptions</option>
+                                    <option value="Food">Dining & Food</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Transactions List Table -->
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm text-slate-300">
+                            <thead class="text-xs text-slate-400 uppercase bg-slate-950/60 rounded-xl border-b border-slate-800">
+                                <tr>
+                                    <th class="px-4 py-3">Transaction</th>
+                                    <th class="px-4 py-3">Category</th>
+                                    <th class="px-4 py-3">Date</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3 text-right">Amount</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactionTableBody" class="divide-y divide-slate-800/60 font-medium">
+                                <!-- Populated dynamically by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: TRANSFERS & PAYMENTS VIEW -->
+            <section id="view-transfers" class="tab-view hidden space-y-8">
+                <div class="max-w-3xl mx-auto bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
+                    <div class="border-b border-slate-800 pb-4">
+                        <h2 class="text-2xl font-bold text-slate-100">Send & Transfer Money</h2>
+                        <p class="text-xs text-slate-400">Transfer funds globally via Instant Aether Wire, ACH, or IBAN.</p>
+                    </div>
+
+                    <form id="transferForm" onsubmit="handleTransferSubmit(event)" class="space-y-5">
+                        <!-- Recipient Selection -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Recipient Info</label>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                                <input type="text" id="transferName" required placeholder="Recipient Full Name / Business" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                                <input type="text" id="transferAccount" required placeholder="IBAN, Account #, or @Username" class="bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500 font-mono">
+                            </div>
+                        </div>
+
+                        <!-- Amount & Currency -->
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Transfer Amount</label>
+                                <div class="relative">
+                                    <span class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-semibold">$</span>
+                                    <input type="number" step="0.01" min="1" id="transferAmount" required placeholder="0.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-8 pr-4 py-2.5 text-lg font-bold font-mono text-slate-100 focus:outline-none focus:border-indigo-500">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Source Account</label>
+                                <select id="transferSource" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3 py-3 text-xs text-slate-200 focus:outline-none focus:border-indigo-500">
+                                    <option value="checking">Checking (••• 9012)</option>
+                                    <option value="savings">High-Yield Savings</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Reference Note -->
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-300 uppercase tracking-wider mb-2">Note / Description</label>
+                            <input type="text" id="transferNote" placeholder="e.g. Monthly rent, Invoice #1029" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-4 py-2.5 text-sm text-slate-100 focus:outline-none focus:border-indigo-500">
+                        </div>
+
+                        <!-- Execution Button -->
+                        <div class="pt-2">
+                            <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-paper-plane"></i>
+                                <span>Execute Instant Wire Transfer</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- TAB 3: MY CARDS VIEW -->
+            <section id="view-cards" class="tab-view hidden space-y-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-100">Cards & Virtual Wallets</h2>
+                        <p class="text-xs text-slate-400">Manage physical cards, issue single-use virtual cards, and adjust spend limits.</p>
+                    </div>
+                    <button onclick="issueVirtualCard()" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Generate Virtual Card</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="cardsContainer">
+                    <!-- Cards are populated by JS -->
+                </div>
+            </section>
+
+            <!-- TAB 4: ANALYTICS VIEW -->
+            <section id="view-analytics" class="tab-view hidden space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-100">Financial Insights & Breakdown</h2>
+                    <p class="text-xs text-slate-400">Track monthly expense distribution and budget goals.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Spending Category Doughnut Chart -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between">
+                        <h3 class="font-bold text-slate-100 text-base mb-4">Expenses by Category</h3>
+                        <div class="relative h-64 w-full flex items-center justify-center">
+                            <canvas id="categoryChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Budget Progress Tracker -->
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5">
+                        <h3 class="font-bold text-slate-100 text-base">Monthly Category Budgets</h3>
+                        
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-300">Dining & Food ($450 / $600)</span>
+                                    <span class="text-emerald-400">75%</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="bg-emerald-500 h-full rounded-full" style="width: 75%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-300">Shopping & Retail ($820 / $1,000)</span>
+                                    <span class="text-indigo-400">82%</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="bg-indigo-500 h-full rounded-full" style="width: 82%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold mb-1">
+                                    <span class="text-slate-300">Tech & Software ($210 / $250)</span>
+                                    <span class="text-amber-400">84%</span>
+                                </div>
+                                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="bg-amber-500 h-full rounded-full" style="width: 84%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: SAVINGS VAULTS VIEW -->
+            <section id="view-vaults" class="tab-view hidden space-y-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-100">Savings Vaults</h2>
+                        <p class="text-xs text-slate-400">Lock funds into dedicated target goals earning interest daily.</p>
+                    </div>
+                    <button onclick="createNewVault()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Create New Vault</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="vaultsContainer">
+                    <!-- Vault cards injected via JavaScript -->
+                </div>
+            </section>
+
+            <!-- TAB 6: CRYPTO & FX TRADING VIEW -->
+            <section id="view-crypto" class="tab-view hidden space-y-8">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h2 class="text-2xl font-bold text-slate-100">Crypto & Foreign Exchange Desk</h2>
+                        <p class="text-xs text-slate-400">Real-time asset exchange with instant execution & zero fee tiers.</p>
+                    </div>
+                    <button onclick="openCryptoTradeModal('BTC')" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-2">
+                        <i class="fa-solid fa-right-left"></i>
+                        <span>Trade Crypto</span>
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center font-bold">₿</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-100 text-sm">Bitcoin</h4>
+                                    <p class="text-xs text-slate-400">BTC / USD</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full">+3.42%</span>
+                        </div>
+                        <div class="flex justify-between items-baseline pt-2">
+                            <span class="text-xl font-extrabold text-slate-100 font-mono">$64,820.00</span>
+                            <span class="text-xs text-slate-400 font-mono">Bal: 0.15 BTC</span>
+                        </div>
+                        <button onclick="openCryptoTradeModal('BTC')" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-2 rounded-xl text-xs font-semibold transition">Trade BTC</button>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center font-bold">Ξ</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-100 text-sm">Ethereum</h4>
+                                    <p class="text-xs text-slate-400">ETH / USD</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-full">+1.85%</span>
+                        </div>
+                        <div class="flex justify-between items-baseline pt-2">
+                            <span class="text-xl font-extrabold text-slate-100 font-mono">$3,480.50</span>
+                            <span class="text-xs text-slate-400 font-mono">Bal: 2.40 ETH</span>
+                        </div>
+                        <button onclick="openCryptoTradeModal('ETH')" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-2 rounded-xl text-xs font-semibold transition">Trade ETH</button>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-3">
+                        <div class="flex justify-between items-center">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-2xl bg-cyan-500/20 text-cyan-400 flex items-center justify-center font-bold">◎</div>
+                                <div>
+                                    <h4 class="font-bold text-slate-100 text-sm">Solana</h4>
+                                    <p class="text-xs text-slate-400">SOL / USD</p>
+                                </div>
+                            </div>
+                            <span class="text-xs text-rose-400 font-bold bg-rose-500/10 px-2 py-0.5 rounded-full">-0.64%</span>
+                        </div>
+                        <div class="flex justify-between items-baseline pt-2">
+                            <span class="text-xl font-extrabold text-slate-100 font-mono">$142.10</span>
+                            <span class="text-xs text-slate-400 font-mono">Bal: 18.5 SOL</span>
+                        </div>
+                        <button onclick="openCryptoTradeModal('SOL')" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 py-2 rounded-xl text-xs font-semibold transition">Trade SOL</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 7: LOANS & CREDIT CALCULATOR VIEW -->
+            <section id="view-loans" class="tab-view hidden space-y-8">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-100">Interactive Loan & Mortgage Calculator</h2>
+                    <p class="text-xs text-slate-400">Calculate instant rates, estimate monthly payments, and submit pre-approval applications.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-3xl p-6 space-y-5">
+                        <h3 class="text-base font-bold text-slate-100">Loan Parameters</h3>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                                    <span>Desired Principal Amount</span>
+                                    <span class="text-indigo-400 font-mono" id="loanAmountLabel">$25,000</span>
+                                </div>
+                                <input type="range" id="loanAmountSlider" min="1000" max="100000" step="1000" value="25000" oninput="updateLoanCalculator()" class="w-full accent-indigo-500 cursor-pointer">
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs font-semibold text-slate-300 mb-1">
+                                    <span>Repayment Tenure</span>
+                                    <span class="text-indigo-400 font-mono" id="loanTermLabel">36 Months (3 Years)</span>
+                                </div>
+                                <input type="range" id="loanTermSlider" min="12" max="72" step="12" value="36" oninput="updateLoanCalculator()" class="w-full accent-indigo-500 cursor-pointer">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4 pt-2">
+                                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                                    <p class="text-xs text-slate-400">Fixed Interest Rate</p>
+                                    <p class="text-xl font-bold text-emerald-400 font-mono mt-1">5.49% APY</p>
+                                </div>
+                                <div class="bg-slate-950 p-4 rounded-2xl border border-slate-800">
+                                    <p class="text-xs text-slate-400">Est. Total Interest</p>
+                                    <p class="text-xl font-bold text-slate-100 font-mono mt-1" id="totalInterestDisplay">$2,190.12</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 flex flex-col justify-between space-y-6">
+                        <div>
+                            <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Estimated Payment</span>
+                            <div class="my-4">
+                                <span class="text-4xl font-extrabold text-indigo-400 font-mono" id="monthlyPaymentDisplay">$755.28</span>
+                                <span class="text-xs text-slate-400">/ month</span>
+                            </div>
+                            <p class="text-xs text-slate-400 leading-relaxed">No prepayment penalty. Soft credit check with instant pre-approval decision.</p>
+                        </div>
+
+                        <button onclick="submitLoanApplication()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3.5 rounded-xl shadow-lg shadow-indigo-600/30 transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            <span>Apply For Pre-Approval</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 8: SETTINGS VIEW -->
+            <section id="view-settings" class="tab-view hidden space-y-8">
+                <div class="max-w-3xl bg-slate-900 border border-slate-800 rounded-3xl p-6 sm:p-8 space-y-6">
+                    <h2 class="text-2xl font-bold text-slate-100">Security & Account Settings</h2>
+                    
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between p-4 bg-slate-950 rounded-2xl border border-slate-800">
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-200">Two-Factor Authentication (2FA)</h4>
+                                <p class="text-xs text-slate-400">Require authenticator code for large transfers</p>
+                            </div>
+                            <input type="checkbox" checked class="w-5 h-5 accent-indigo-600 rounded cursor-pointer">
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-slate-950 rounded-2xl border border-slate-800">
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-200">Instant Push Notifications</h4>
+                                <p class="text-xs text-slate-400">Get alerted for every card charge or wire</p>
+                            </div>
+                            <input type="checkbox" checked class="w-5 h-5 accent-indigo-600 rounded cursor-pointer">
+                        </div>
+
+                        <div class="flex items-center justify-between p-4 bg-slate-950 rounded-2xl border border-slate-800">
+                            <div>
+                                <h4 class="text-sm font-semibold text-slate-200">Biometric Login (FaceID / Fingerprint)</h4>
+                                <p class="text-xs text-slate-400">Enable biometric hardware unlock on mobile</p>
+                            </div>
+                            <input type="checkbox" checked class="w-5 h-5 accent-indigo-600 rounded cursor-pointer">
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- Toast Notification Overlay Container -->
+    <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+    <!-- Quick Transfer Modal -->
+    <div id="quickTransferModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md shadow-2xl relative">
+            <button onclick="closeModal('quickTransferModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-lg font-bold text-slate-100 mb-1">Quick Send Money</h3>
+            <p class="text-xs text-slate-400 mb-4">Send instant funds to another account holder.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs text-slate-300 font-semibold uppercase">Recipient</label>
+                    <input type="text" id="modalRecipient" placeholder="Recipient Name or IBAN" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-100 mt-1">
+                </div>
+                <div>
+                    <label class="text-xs text-slate-300 font-semibold uppercase">Amount ($)</label>
+                    <input type="number" id="modalAmount" placeholder="100.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-100 font-mono mt-1">
+                </div>
+                <button onclick="processQuickModalTransfer()" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-indigo-600/30">
+                    Confirm & Send Now
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Funds Deposit Modal -->
+    <div id="depositModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md shadow-2xl relative">
+            <button onclick="closeModal('depositModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-lg font-bold text-slate-100 mb-1">Deposit Funds</h3>
+            <p class="text-xs text-slate-400 mb-4">Simulate adding money from an external account.</p>
+            
+            <div class="space-y-4">
+                <div>
+                    <label class="text-xs text-slate-300 font-semibold uppercase">Deposit Amount ($)</label>
+                    <input type="number" id="depositAmount" placeholder="500.00" class="w-full bg-slate-950 border border-slate-800 rounded-xl px-3.5 py-2 text-sm text-slate-100 font-mono mt-1">
+                </div>
+                <button onclick="processDeposit()" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold py-3 rounded-xl transition shadow-lg shadow-emerald-600/30">
+                    Deposit Instantly
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statement Export Modal -->
+    <div id="statementModal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-3xl p-6 w-full max-w-md shadow-2xl relative">
+            <button onclick="closeModal('statementModal')" class="absolute top-4 right-4 text-slate-400 hover:text-white">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+            <h3 class="text-lg font-bold text-slate-100 mb-1">Export Account Statement</h3>
+
+
